@@ -1,41 +1,46 @@
 # LANDLINK UGANDA
 
-A Ugandan land marketplace. The existing blue-and-white website is retained and served as static assets by a Cloudflare Worker.
+LANDLINK UGANDA is a Ugandan land marketplace. The website is hosted as static files on Cloudflare. Supabase provides authentication, the database and property-photo storage.
 
-## Architecture
-- Cloudflare Workers: API and application routing (src/worker.js)
-- Cloudflare D1: users, broker approvals, properties, inquiries, sessions and audit log (schema.sql)
-- Supabase Storage (`property-images` bucket): property photographs; Cloudflare Worker uses a server-side secret
-- Static website: public/
+## Simple architecture
 
-## Features implemented
-- Public live property listings and filters
-- Customer enquiries stored against the selected property
-- Broker applications with pending approval
-- Approved broker sign-in and property submission with up to 8 images
-- Administrator dashboard, broker approvals, listing approval/rejection/publication, marking sold, deletion and inquiry status updates
-- Owner-only creation of additional administrator accounts
-- PBKDF2-SHA256 password hashing, hashed random session tokens, HttpOnly/Secure/SameSite cookies
-- Basic audit log
+- **Cloudflare Workers static assets:** serves the website in `public/` only.
+- **Supabase Auth:** broker and administrator sign-in and broker registration.
+- **Supabase Database:** profiles, brokers, properties, customers and enquiries.
+- **Supabase Storage:** property photos in the existing public `property-images` bucket.
+- **Supabase Row Level Security (RLS):** protects customer, broker and administrator data.
 
-## One-time Cloudflare setup
-1. Create a D1 database named landlink-uganda-db. The Supabase `property-images` bucket already exists in the connected LANDLINK project.
-2. Replace PASTE_YOUR_D1_DATABASE_ID_HERE in wrangler.jsonc with the D1 database ID from Cloudflare.
-3. At the repository root run:
-   npx wrangler d1 execute landlink-uganda-db --remote --file=./schema.sql
-   npx wrangler secret put BOOTSTRAP_KEY
-   Enter a long random setup key when prompted and keep it private.
-4. Deploy with npx wrangler deploy.
-5. Open /login.html and use the one-time owner setup form with the BOOTSTRAP_KEY. Create the owner account and then sign in. The endpoint refuses to create another owner once one exists.
-6. Set the Worker secret `SUPABASE_SERVICE_ROLE_KEY` to the Supabase project's service-role/secret key. Never place this key in frontend files or commit it. `SUPABASE_URL` is already configured in wrangler.jsonc. Confirm Worker bindings DB (D1) and ASSETS (static assets).
+There is no application API running on Cloudflare, no D1 dependency and no R2 dependency. The Supabase publishable key in `public/supabase-client.js` is designed for browser use; database permissions are enforced by RLS. The Supabase service-role key is never placed in website code.
 
-## Security and launch notes
-- Never put BOOTSTRAP_KEY in frontend code or commit it.
-- Use strong unique passwords of at least 12 characters. Owner creates administrators from the dashboard.
-- Add rate limiting/Turnstile and a password-reset process before a high-traffic public launch.
-- Property approval is not title verification. Customers should independently verify ownership and boundaries before paying.
-- Add a privacy notice and retention policy before collecting real customer information.
-- Test in a Cloudflare preview environment before connecting production traffic.
+## Marketplace features
 
-## Local development
-Install Wrangler with npm install --save-dev wrangler, then run npx wrangler dev.
+- Public customers can browse approved properties and send enquiries.
+- Broker applicants create an account and wait for owner/admin approval.
+- Approved brokers can submit properties and upload up to eight JPG, PNG or WebP photos (8 MB each).
+- Administrators can approve/reject brokers and properties, edit listings, mark properties sold, delete listings and manage enquiries.
+- The owner can create and deactivate administrator accounts through a protected Supabase Edge Function.
+
+## Existing data and setup
+
+The existing LANDLINK Supabase project is configured in `public/supabase-client.js`. Existing public tables and the `property-images` bucket are reused; this project does not recreate or clear them.
+
+The existing administrator account was promoted to the LANDLINK owner role. New broker accounts are created through Supabase Auth; a database trigger creates their pending broker application.
+
+The `landlink-admin-users` Edge Function is deployed with JWT verification enabled. It uses the Supabase server-side service-role secret from the Edge Function environment and never exposes that key to the browser.
+
+## Deploy the website
+
+1. Install Node.js and Git, then download this repository.
+2. In the project folder run `npm install`.
+3. Run `npx wrangler login` once to connect your Cloudflare account.
+4. Run `npx wrangler deploy` to publish the static website.
+5. Open the Cloudflare URL and test public browsing, broker signup, owner login and the admin dashboard.
+
+For local preview, run `npm run dev`.
+
+## Security notes
+
+- Never put a Supabase service-role key in `public/`, GitHub or browser code.
+- Keep the owner email protected and use a strong password.
+- Property approval is not proof of title or ownership. Buyers should independently verify documents, boundaries and ownership before paying.
+- Add a privacy notice, rate limiting/anti-spam protection and a tested account recovery process before a high-traffic public launch.
