@@ -20,6 +20,20 @@ const cookieValue = (request, name) => {
 const cookie = (token, maxAge = 604800) => "ll_session=" + encodeURIComponent(token) + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + maxAge;
 const clearCookie = "ll_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0";
 const fail = (message, status = 400) => json({ error: message }, status);
+const storagePath = (path) => path.split("/").map(encodeURIComponent).join("/");
+async function supabaseStorage(env, path, init = {}) {
+  const base = String(env.SUPABASE_URL || "").replace(/\/$/, "");
+  const secret = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !secret) throw new Error("Supabase Storage is not configured on this Worker.");
+  return fetch(base + "/storage/v1/" + path, {
+    ...init,
+    headers: {
+      apikey: secret,
+      authorization: "Bearer " + secret,
+      ...(init.headers || {})
+    }
+  });
+}
 const audit = async (env, actor, action, targetType, targetId, details = {}) => {
   await env.DB.prepare("INSERT INTO audit_log (id, actor_user_id, action, target_type, target_id, details) VALUES (?, ?, ?, ?, ?, ?)")
     .bind(id(), actor?.id || null, action, targetType || null, targetId || null, JSON.stringify(details)).run();
@@ -134,12 +148,31 @@ async function brokerCreateProperty(request, env, user) {
   const propertyId = id();
   await env.DB.prepare("INSERT INTO properties (id,broker_id,title,description,district,location,price_ugx,plot_size,property_type,status,is_published) VALUES (?,?,?,?,?,?,?,?,?,'pending',0)")
     .bind(propertyId, broker.id, title, description, district, location, price, plotSize, propertyType).run();
-  for (const file of images) {
-    const imageId = id();
-    const key = propertyId + "/" + imageId;
-    await env.IMAGES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
-    await env.DB.prepare("INSERT INTO property_images (id,property_id,r2_key,content_type) VALUES (?,?,?,?)")
-      .bind(imageId, propertyId, key, file.type).run();
+  const uploadedKeys = [];
+  try {
+    for (const file of images) {
+      const imageId = id();
+      const key = propertyId + "/" + imageId;
+      const uploaded = await supabaseStorage(env, "object/property-images/" + storagePath(key), {
+        method: "POST",
+        headers: { "content-type": file.type, "x-upsert": "false" },
+        body: await file.arrayBuffer()
+      });
+      if (!uploaded.ok) throw new Error("Supabase image upload failed: " + uploaded.status);
+      uploadedKeys.push(key);
+      await env.DB.prepare("INSERT INTO property_images (id,property_id,r2_key,content_type) VALUES (?,?,?,?)")
+        .bind(imageId, propertyId, key, file.type).run();
+    }
+  } catch (error) {
+    if (uploadedKeys.length) {
+      await supabaseStorage(env, "object/property-images", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prefixes: uploadedKeys })
+      }).catch(() => {});
+    }
+    await env.DB.prepare("DELETE FROM properties WHERE id=?").bind(propertyId).run();
+    throw error;
   }
   await audit(env, user, "property_submitted", "property", propertyId);
   return json({ success: true, property_id: propertyId, status: "pending" }, 201);
@@ -226,7 +259,15 @@ async function adminApi(request, env, user, url) {
   }
   if (propertyMatch && request.method === "DELETE") {
     const images = await env.DB.prepare("SELECT r2_key FROM property_images WHERE property_id=?").bind(propertyMatch[1]).all();
-    for (const image of images.results || []) await env.IMAGES.delete(image.r2_key);
+    const imageKeys = (images.results || []).map((image) => image.r2_key);
+    if (imageKeys.length) {
+      const removed = await supabaseStorage(env, "object/property-images", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prefixes: imageKeys })
+      });
+      if (!removed.ok) throw new Error("Supabase image deletion failed: " + removed.status);
+    }
     await env.DB.prepare("DELETE FROM properties WHERE id=?").bind(propertyMatch[1]).run();
     await audit(env, user, "property_deleted", "property", propertyMatch[1]);
     return json({ success: true });
@@ -284,11 +325,12 @@ export default {
       }
       if (url.pathname.startsWith("/media/") && request.method === "GET") {
         const imageId = url.pathname.slice("/media/".length);
-        const row = await env.DB.prepare("SELECT r2_key,content_type FROM property_images WHERE id=?").bind(imageId).first();
+        const row = await env.DB.prepare("SELECT r2_key FROM property_images WHERE id=?").bind(imageId).first();
         if (!row) return new Response("Not found", { status: 404 });
-        const object = await env.IMAGES.get(row.r2_key);
-        if (!object) return new Response("Not found", { status: 404 });
-        return new Response(object.body, { headers: { "content-type": row.content_type, "cache-control": "public, max-age=3600" } });
+        const base = String(env.SUPABASE_URL || "").replace(/\/$/, "");
+        if (!base) return fail("Image storage is not configured.", 503);
+        const imageUrl = base + "/storage/v1/object/public/property-images/" + storagePath(row.r2_key);
+        return Response.redirect(imageUrl, 302);
       }
       return env.ASSETS.fetch(request);
     } catch (error) {
