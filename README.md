@@ -1,20 +1,41 @@
-# LANDLINK UGANDA — Website starter
+# LANDLINK UGANDA
 
-A responsive front-end prototype for a Ugandan land marketplace.
+A Ugandan land marketplace. The existing blue-and-white website is retained and served as static assets by a Cloudflare Worker.
 
-## Files
-- `index.html` — page structure and sample property cards
-- `styles.css` — responsive blue-and-white styling
-- `app.js` — property filters, saved-heart buttons, details modal and mobile navigation
+## Architecture
+- Cloudflare Workers: API and application routing (src/worker.js)
+- Cloudflare D1: users, broker approvals, properties, inquiries, sessions and audit log (schema.sql)
+- Cloudflare R2: property photographs
+- Static website: public/
 
-## Preview locally
-Open `index.html` in a modern web browser. An internet connection is needed for the Google Font and remote demonstration photographs.
+## Features implemented
+- Public live property listings and filters
+- Customer enquiries stored against the selected property
+- Broker applications with pending approval
+- Approved broker sign-in and property submission with up to 8 images
+- Administrator dashboard, broker approvals, listing approval/rejection/publication, marking sold, deletion and inquiry status updates
+- Owner-only creation of additional administrator accounts
+- PBKDF2-SHA256 password hashing, hashed random session tokens, HttpOnly/Secure/SameSite cookies
+- Basic audit log
 
-## Important prototype notes
-- Property cards are illustrative demo listings, not verified offers for sale.
-- The broker application button currently opens an email draft using a placeholder address (`hello@landlinkuganda.com`). Replace it with the official business email before launch.
-- Login, broker approval, property uploads, customer inquiries and administrator controls are not connected yet. They require a backend and secure authentication, planned for the Supabase integration stage.
-- Do not collect passwords or publish real customer/property data in this static prototype.
+## One-time Cloudflare setup
+1. Create a D1 database named landlink-uganda-db and an R2 bucket named landlink-uganda-images.
+2. Replace PASTE_YOUR_D1_DATABASE_ID_HERE in wrangler.jsonc with the D1 database ID from Cloudflare.
+3. At the repository root run:
+   npx wrangler d1 execute landlink-uganda-db --remote --file=./schema.sql
+   npx wrangler secret put BOOTSTRAP_KEY
+   Enter a long random setup key when prompted and keep it private.
+4. Deploy with npx wrangler deploy.
+5. Open /login.html and use the one-time owner setup form with the BOOTSTRAP_KEY. Create the owner account and then sign in. The endpoint refuses to create another owner once one exists.
+6. Confirm Worker bindings DB (D1), IMAGES (R2), and ASSETS (static assets) match wrangler.jsonc.
 
-## Next development stage
-Create a GitHub repository and deploy this static prototype. Then configure Supabase authentication, database tables, storage buckets and row-level security for customer, broker and administrator roles before enabling real accounts or listings.
+## Security and launch notes
+- Never put BOOTSTRAP_KEY in frontend code or commit it.
+- Use strong unique passwords of at least 12 characters. Owner creates administrators from the dashboard.
+- Add rate limiting/Turnstile and a password-reset process before a high-traffic public launch.
+- Property approval is not title verification. Customers should independently verify ownership and boundaries before paying.
+- Add a privacy notice and retention policy before collecting real customer information.
+- Test in a Cloudflare preview environment before connecting production traffic.
+
+## Local development
+Install Wrangler with npm install --save-dev wrangler, then run npx wrangler dev.

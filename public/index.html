@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Discover land opportunities across Uganda and connect with property brokers on LANDLINK UGANDA." />
+  <title>LANDLINK UGANDA | Find land. Connect.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="LANDLINK UGANDA home">
+      <span class="brand-mark">L</span>
+      <span class="brand-copy"><strong>LANDLINK</strong><small>UGANDA</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#home">Home</a><a href="#properties">Explore land</a><a href="#how-it-works">How it works</a>
+      <a href="#about">About us</a>
+      <a class="nav-login" href="/login.html">Account login</a>
+      <a class="button button-small" href="/broker.html">Join as a broker</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR LAND SEARCH STARTS HERE</span>
+        <h1>Find the right land.<br><span>Make your next move.</span></h1>
+        <p>Explore land opportunities from property brokers across Uganda. Compare locations, prices and plot sizes in one place.</p>
+        <div class="hero-actions"><a class="button" href="#properties">Explore properties <span>→</span></a><a class="text-link" href="#how-it-works">How LANDLINK works <span>↗</span></a></div>
+        <div class="hero-proof"><div class="proof-avatars"><i>✓</i><i>UG</i><i>↗</i></div><span>A simpler way to discover land across Uganda</span></div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85" alt="Green countryside and open land" />
+        <div class="floating-card floating-top"><span class="float-icon">⌖</span><span><strong>Explore locations</strong><small>Across Uganda</small></span></div>
+        <div class="floating-card floating-bottom"><span class="float-check">✓</span><span><strong>Broker access by approval</strong><small>A managed marketplace</small></span></div>
+      </div>
+    </section>
+
+    <section class="search-section" aria-label="Search properties">
+      <div class="search-heading"><div><span class="section-kicker">START YOUR SEARCH</span><h2>What are you looking for?</h2></div><span class="search-note">Find land that fits your plans</span></div>
+      <form class="search-panel" id="searchForm">
+        <label class="search-field"><span>LOCATION</span><select id="locationFilter"><option value="">All districts</option><option>Wakiso</option><option>Kampala</option><option>Mukono</option><option>Mityana</option><option>Masaka</option></select></label>
+        <label class="search-field"><span>PROPERTY TYPE</span><select id="typeFilter"><option value="">All land types</option><option value="Residential">Residential</option><option value="Commercial">Commercial</option><option value="Agricultural">Agricultural</option></select></label>
+        <label class="search-field"><span>MAXIMUM PRICE</span><select id="priceFilter"><option value="">Any budget</option><option value="10000000">Up to UGX 10M</option><option value="20000000">Up to UGX 20M</option><option value="50000000">Up to UGX 50M</option><option value="100000000">Up to UGX 100M</option></select></label>
+        <button class="button search-button" type="submit">Search land <span>⌕</span></button>
+      </form>
+    </section>
+
+    <section class="properties section-wrap" id="properties">
+      <div class="section-heading"><div><span class="section-kicker">DISCOVER OPPORTUNITIES</span><h2>Explore available land</h2><p>Browse a selection of property opportunities from our marketplace.</p></div><a class="view-all" href="#properties">View all properties <span>→</span></a></div>
+      <div class="results-line"><span id="resultsCount">Showing sample listings</span><span class="demo-label">DEMO LISTINGS</span></div>
+      <div class="property-grid" id="propertyGrid">
+        <article class="property-card" data-location="Wakiso" data-type="Residential" data-price="18000000" data-size="50 x 100 ft" data-title="Residential plot in Wakiso" data-description="A sample residential land listing in Wakiso. Contact the listed broker to ask questions and arrange an independent site visit." data-image="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80">
+          <div class="property-image"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Green open land in a countryside setting"><span class="property-tag">Residential</span><button class="save-button" aria-label="Save property">♡</button></div>
+          <div class="property-info"><div class="property-location">⌖ Wakiso, Central Region</div><h3>Residential plot in Wakiso</h3><div class="property-meta"><span>▦ 50 × 100 ft</span><span>◇ Land</span></div><div class="property-bottom"><strong>UGX 18,000,000</strong><button class="details-button" data-details>View details →</button></div></div>
+        </article>
+        <article class="property-card" data-location="Mukono" data-type="Agricultural" data-price="25000000" data-size="1 acre" data-title="Land opportunity in Mukono" data-description="A sample agricultural land opportunity in Mukono. Listing details are illustrative and must be confirmed with the broker." data-image="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80">
+          <div class="property-image"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Open green agricultural land"><span class="property-tag">Agricultural</span><button class="save-button" aria-label="Save property">♡</button></div>
+          <div class="property-info"><div class="property-location">⌖ Mukono, Central Region</div><h3>Land opportunity in Mukono</h3><div class="property-meta"><span>▦ 1 acre</span><span>◇ Land</span></div><div class="property-bottom"><strong>UGX 25,000,000</strong><button class="details-button" data-details>View details →</button></div></div>
+        </article>
+        <article class="property-card" data-location="Mityana" data-type="Commercial" data-price="45000000" data-size="100 x 100 ft" data-title="Commercial plot in Mityana" data-description="A sample commercial plot listing in Mityana. Confirm road access, land boundaries and ownership documents before making a payment." data-image="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80">
+          <div class="property-image"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" alt="Wide landscape with hills"><span class="property-tag">Commercial</span><button class="save-button" aria-label="Save property">♡</button></div>
+          <div class="property-info"><div class="property-location">⌖ Mityana, Central Region</div><h3>Commercial plot in Mityana</h3><div class="property-meta"><span>▦ 100 × 100 ft</span><span>◇ Land</span></div><div class="property-bottom"><strong>UGX 45,000,000</strong><button class="details-button" data-details>View details →</button></div></div>
+        </article>
+      </div>
+      <div class="empty-state" id="emptyState" hidden><div>⌕</div><h3>No matching properties</h3><p>Try changing your district, property type or budget.</p><button class="button button-outline" id="resetFilters">Clear filters</button></div>
+      <p class="demo-disclaimer">These are demonstration listings for the website preview, not verified properties or real offers for sale.</p>
+    </section>
+
+    <section class="how-section" id="how-it-works"><div class="section-wrap"><div class="center-heading"><span class="section-kicker">SIMPLE BY DESIGN</span><h2>A clearer way to find land</h2><p>LANDLINK brings property discovery and broker connections together.</p></div><div class="steps-grid"><div class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Discover properties</h3><p>Search listings by location, property type and budget.</p></div><div class="step-card"><span class="step-number">02</span><div class="step-icon">▤</div><h3>Compare your options</h3><p>Review available listing information, photos, prices and plot sizes.</p></div><div class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Connect with a broker</h3><p>Contact the responsible broker to ask questions and arrange a visit.</p></div></div></div></section>
+
+    <section class="broker-cta section-wrap" id="broker-access"><div class="broker-cta-content"><span class="section-kicker light-kicker">FOR PROPERTY BROKERS</span><h2>Bring your property listings to LANDLINK.</h2><p>Apply to join our growing marketplace. Once approved, you will be able to manage your own property listings.</p><a class="button button-white" href="/broker.html">Apply to become a broker <span>→</span></a><small>Broker registration is planned to be free initially. Applications are subject to administrator approval.</small></div><div class="broker-art"><div class="broker-art-card"><span>LANDLINK UGANDA</span><strong>Your properties.<br>More visibility.</strong><div class="art-lines"><i></i><i></i><i></i></div><span class="art-pin">⌖</span></div></div></section>
+
+    <section class="trust-section section-wrap" id="about"><div><span class="section-kicker">ABOUT LANDLINK</span><h2>Connecting people to land opportunities.</h2></div><p>LANDLINK UGANDA is being developed as a shared property marketplace where customers can discover listings from participating brokers. Broker access will be controlled through an approval process. A listing on the platform should not be treated as proof of ownership or title verification.</p></section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">L</span><span class="brand-copy"><strong>LANDLINK</strong><small>UGANDA</small></span></a><p>Find land. Connect. Make your next move.</p><div class="footer-links"><a href="#properties">Explore land</a><a href="/broker.html">Become a broker</a><a href="/login.html">Administrator</a><a href="#properties">Contact</a></div><small>© <span id="year"></span> LANDLINK UGANDA. All rights reserved.</small></footer>
+
+  <dialog class="details-modal" id="detailsModal"><button class="modal-close" id="modalClose" aria-label="Close">×</button><img id="modalImage" src="" alt="Property landscape"><div class="modal-content"><span class="section-kicker">PROPERTY OVERVIEW</span><div class="property-location" id="modalLocation"></div><h2 id="modalTitle"></h2><strong class="modal-price" id="modalPrice"></strong><p id="modalDescription"></p><div class="modal-meta" id="modalSize"></div><p class="modal-warning">Demonstration listing. Confirm all property details, ownership and documents independently before making any payment.</p><a class="button" href="mailto:hello@landlinkuganda.com?subject=Property%20enquiry">Make an enquiry</a></div></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
