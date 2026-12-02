@@ -1,25 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "landlink-uganda",
-  "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/media/*"]
+    "directory": "./public"
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "landlink-uganda-db",
-      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "IMAGES",
-      "bucket_name": "landlink-uganda-images"
-    }
-  ],
   "observability": { "enabled": true }
 }
