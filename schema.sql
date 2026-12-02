@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS property_images (
 
 CREATE TABLE IF NOT EXISTS inquiries (
   id TEXT PRIMARY KEY,
-  property_id TEXT NOT NULL REFERENCES properties(id),
+  property_id TEXT NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
   customer_name TEXT NOT NULL,
   email TEXT,
   phone TEXT NOT NULL,
