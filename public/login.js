@@ -1,1 +1,21 @@
-const send=async(url,opts={})=>{const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'content-type':'application/json',...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d};const note=document.getElementById('notice');document.getElementById('login').addEventListener('submit',async e=>{e.preventDefault();try{const d=await send('/api/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});location.href=d.user.role==='broker'?'/broker.html':'/admin.html'}catch(x){note.textContent=x.message}});document.getElementById('setup').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const d=await send('/api/setup/owner',{method:'POST',headers:{'x-setup-key':f.key},body:JSON.stringify(f)});note.textContent=d.message;e.target.reset()}catch(x){note.textContent=x.message}});
+const sb = window.landlink;
+const note = document.getElementById("notice");
+document.getElementById("login").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector("button"); button.disabled = true; note.textContent = "Signing in…";
+  try {
+    const v = Object.fromEntries(new FormData(event.currentTarget));
+    const { data, error } = await sb.auth.signInWithPassword({ email: v.email.trim(), password: v.password });
+    if (error) throw error;
+    const { data: profile, error: profileError } = await sb.from("profiles").select("full_name,role,is_active").eq("id", data.user.id).single();
+    if (profileError) throw profileError;
+    if (profile.is_active === false) { await sb.auth.signOut(); throw new Error("This account has been deactivated. Contact the LANDLINK owner."); }
+    location.href = ["owner","admin"].includes(profile.role) ? "/admin.html" : "/broker.html";
+  } catch (error) { note.textContent = error.message || "Unable to sign in."; }
+  finally { button.disabled = false; }
+});
+sb.auth.getSession().then(async ({data}) => {
+  if (!data.session) return;
+  const {data: profile} = await sb.from("profiles").select("role,is_active").eq("id",data.session.user.id).maybeSingle();
+  if (profile?.is_active !== false) location.replace(["owner","admin"].includes(profile?.role) ? "/admin.html" : "/broker.html");
+});
