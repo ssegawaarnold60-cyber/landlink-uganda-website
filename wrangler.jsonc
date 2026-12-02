@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "landlink-uganda-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
     }
   ],
   "r2_buckets": [
