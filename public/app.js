@@ -128,5 +128,4 @@ mainNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () 
 }));
 document.getElementById('year').textContent = new Date().getFullYear();
 
-bindPropertyActions();
 loadLiveProperties();
