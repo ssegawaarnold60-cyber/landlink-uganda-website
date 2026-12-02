@@ -15,11 +15,8 @@
       "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "IMAGES",
-      "bucket_name": "landlink-uganda-images"
-    }
-  ],
+  "vars": {
+    "SUPABASE_URL": "https://cesblwecsvcvrjvqlfzg.supabase.co"
+  },
   "observability": { "enabled": true }
 }
