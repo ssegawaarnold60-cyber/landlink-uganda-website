@@ -12,7 +12,7 @@ document.getElementById("application").addEventListener("submit", async event =>
     const v = Object.fromEntries(new FormData(event.currentTarget));
     const { data, error } = await sb.auth.signUp({
       email: v.email.trim(), password: v.password,
-      options: { data: {
+      options: { emailRedirectTo: window.location.origin + "/broker.html", data: {
         full_name: v.full_name.trim(), account_type: "broker",
         business_name: v.business_name.trim(), phone: v.phone.trim(),
         email: v.email.trim(), district: v.district || "", description: v.description || ""
