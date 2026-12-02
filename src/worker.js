@@ -206,12 +206,22 @@ async function adminApi(request, env, user, url) {
   const propertyMatch = path.match(/^\/api\/admin\/properties\/([^/]+)$/);
   if (propertyMatch && request.method === "PATCH") {
     const body = await request.json().catch(() => ({}));
-    const status = clean(body.status, 20);
+    const existing = await env.DB.prepare("SELECT * FROM properties WHERE id=?").bind(propertyMatch[1]).first();
+    if (!existing) return fail("Property not found.", 404);
+    const status = body.status === undefined ? existing.status : clean(body.status, 20);
     if (!["approved","rejected","sold","pending"].includes(status)) return fail("Invalid property status.");
-    const publish = status === "approved" && body.is_published === true ? 1 : 0;
-    await env.DB.prepare("UPDATE properties SET status=?,is_published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
-      .bind(status, publish, propertyMatch[1]).run();
-    await audit(env, user, "property_" + status, "property", propertyMatch[1], { published: !!publish });
+    const title = body.title === undefined ? existing.title : clean(body.title, 180);
+    const description = body.description === undefined ? existing.description : clean(body.description, 5000);
+    const district = body.district === undefined ? existing.district : clean(body.district, 80);
+    const location = body.location === undefined ? existing.location : clean(body.location, 180);
+    const plotSize = body.plot_size === undefined ? existing.plot_size : clean(body.plot_size, 80);
+    const propertyType = body.property_type === undefined ? existing.property_type : clean(body.property_type, 50);
+    const price = body.price_ugx === undefined ? existing.price_ugx : Number(body.price_ugx);
+    if (!title || !description || !district || !location || !plotSize || !propertyType || !Number.isSafeInteger(price) || price < 0) return fail("Invalid property details.");
+    const publish = status === "approved" && body.is_published === true ? 1 : (body.status === undefined ? existing.is_published : 0);
+    await env.DB.prepare("UPDATE properties SET title=?,description=?,district=?,location=?,plot_size=?,property_type=?,price_ugx=?,status=?,is_published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+      .bind(title,description,district,location,plotSize,propertyType,price,status,publish,propertyMatch[1]).run();
+    await audit(env, user, "property_updated", "property", propertyMatch[1], { status, published: !!publish });
     return json({ success: true });
   }
   if (propertyMatch && request.method === "DELETE") {
