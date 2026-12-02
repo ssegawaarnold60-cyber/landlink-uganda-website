@@ -254,6 +254,13 @@ export default {
         const auth = await requireRole(request, env, ["broker"]);
         return auth.error || await brokerCreateProperty(request, env, auth.user);
       }
+      if (url.pathname === "/api/broker/inquiries" && request.method === "GET") {
+        const auth = await requireRole(request, env, ["broker"]);
+        if (auth.error) return auth.error;
+        const broker = await env.DB.prepare("SELECT id FROM brokers WHERE user_id=?").bind(auth.user.id).first();
+        const rows = await env.DB.prepare("SELECT i.*,p.title AS property_title FROM inquiries i JOIN properties p ON p.id=i.property_id WHERE p.broker_id=? ORDER BY i.created_at DESC").bind(broker.id).all();
+        return json({ inquiries: rows.results || [] });
+      }
       if (url.pathname === "/api/broker/properties" && request.method === "GET") {
         const auth = await requireRole(request, env, ["broker"]);
         if (auth.error) return auth.error;
