@@ -1,1 +1,36 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LANDLINK Broker Portal</title><link rel="stylesheet" href="/styles.css"><style>body{background:#f3f7fb}.wrap{max-width:800px;margin:5vh auto;padding:25px;background:white;border-radius:16px;box-shadow:var(--shadow)}form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}input,textarea,select{padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}textarea{min-height:100px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#portal{display:none}.muted{font-size:12px;color:var(--muted)}</style></head><body><main class="wrap"><a class="brand" href="/"><span class="brand-mark">L</span><span class="brand-copy"><strong>LANDLINK</strong><small>BROKER PORTAL</small></span></a><section id="apply"><h1>Join LANDLINK as a broker</h1><p class="muted">Create an account. Your application must be approved before you can publish listings.</p><form id="application"><div class="grid"><label>Full name<input name="full_name" required></label><label>Business / agency name<input name="business_name" required></label><label>Email<input name="email" type="email" required></label><label>Phone<input name="phone" required></label></div><label>Password (12+ characters)<input name="password" type="password" minlength="12" required></label><button class="button">Submit broker application</button></form><p id="applyMsg" role="status"></p><p>Already approved? <a href="/login.html">Sign in</a></p></section><section id="portal"><div style="display:flex;justify-content:space-between;align-items:center"><h1>Broker dashboard</h1><button id="logout" class="button button-outline">Sign out</button></div><p id="brokerMsg" role="status"></p><h2>Submit a property</h2><form id="propertyForm" enctype="multipart/form-data"><label>Property title<input name="title" required maxlength="180"></label><label>Description<textarea name="description" required></textarea></label><div class="grid"><label>District<input name="district" required></label><label>Specific location<input name="location" required></label><label>Price in UGX<input name="price_ugx" type="number" min="0" step="1" required></label><label>Plot size<input name="plot_size" placeholder="50 x 100 ft" required></label><label>Property type<select name="property_type"><option>Residential</option><option>Commercial</option><option>Agricultural</option></select></label><label>Photos (up to 8)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div><button class="button">Submit for administrator approval</button></form><h2>Your listings</h2><div id="myProperties"></div></section><p><a href="/">Back to website</a></p></main><script src="/broker.js"></script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LANDLINK Broker Portal</title><link rel="stylesheet" href="/styles.css">
+<style>
+body{background:#f3f7fb}.wrap{max-width:900px;margin:5vh auto;padding:25px;background:white;border-radius:16px;box-shadow:var(--shadow)}
+form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+input,textarea,select{padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#portal{display:none}.muted{font-size:12px;color:var(--muted)}
+.broker-listing{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}
+.broker-listing p{width:100%;margin:0}.broker-listing small{color:var(--muted)}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{margin:15px;padding:18px}}
+</style></head><body><main class="wrap">
+<a class="brand" href="/"><span class="brand-mark">L</span><span class="brand-copy"><strong>LANDLINK</strong><small>BROKER PORTAL</small></span></a>
+<section id="apply"><h1>Join LANDLINK as a broker</h1><p class="muted">Create your account. Your application must be approved before you can upload properties.</p>
+<form id="application"><div class="grid">
+<label>Full name<input name="full_name" required maxlength="120"></label>
+<label>Business / agency name<input name="business_name" required maxlength="160"></label>
+<label>Email<input name="email" type="email" required></label><label>Phone<input name="phone" required maxlength="40"></label>
+<label>District<input name="district" maxlength="80"></label></div>
+<label>Business description (optional)<textarea name="description" maxlength="1000"></textarea></label>
+<label>Password (at least 8 characters)<input name="password" type="password" minlength="8" required></label>
+<button class="button">Submit broker application</button></form><p id="applyMsg" role="status"></p>
+<p>Already have an account? <a href="/login.html">Sign in</a></p></section>
+<section id="portal"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div><h1>Broker dashboard</h1><p id="brokerWelcome" class="muted"></p></div><button id="logout" class="button button-outline">Sign out</button></div>
+<p id="brokerMsg" role="status"></p>
+<div id="propertyAccess"><h2>Submit a property</h2><form id="propertyForm" enctype="multipart/form-data">
+<label>Property title<input name="title" required maxlength="180"></label><label>Description<textarea name="description" required maxlength="5000"></textarea></label>
+<div class="grid"><label>District<input name="district" required></label><label>Specific location<input name="location" required></label>
+<label>Price in UGX<input name="price_ugx" type="number" min="1" step="1" required></label><label>Plot size<input name="plot_size" placeholder="50 x 100 ft" required></label>
+<label>Property type<select name="property_type"><option>Residential</option><option>Commercial</option><option>Agricultural</option></select></label>
+<label>Photos (up to 8)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div>
+<button class="button">Submit for administrator approval</button></form></div>
+<h2>Your listings</h2><div id="myProperties"></div><h2>Customer enquiries</h2><div id="brokerInquiries"></div>
+</section><p><a href="/">Back to website</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="/supabase-client.js"></script><script src="/broker.js"></script></body></html>
